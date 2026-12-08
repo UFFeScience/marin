@@ -1,0 +1,11 @@
+framework_name;marin_name;default_value;irace_parameter_type;irace_parameter_values
+spark.python.worker.memory;"--workerMemory ";512m;c;(512m, 1024m, 1536m, 2048m)
+spark.shuffle.file.buffer;"--shuffleFileBuffer ";32;i;(32,1024)
+spark.cassandra.input.split.sizeInMB;"--cassandraInputSplitSizeinMB ";64;c;(16, 32, 64, 128, 256, 512, 1024, 2056)
+spark.cassandra.output.consistency.level;"--cassandraOutputConsistencyLevel ";LOCAL_ONE;c;(ANY, LOCAL_ONE)
+spark.executor.memory;"--executorMemory ";1;i;(1,28)
+spark.sql.sources.partitionOverwriteMode;"--partitionOverwriteMode ";static;c;(dynamic, static)
+spark.executor.cores;"--driverCores ";1;i;(1,8)
+spark.cassandra.output.concurrent.writes;"--cassandraOutputConcurrentWrites ";5;c;(5, 10, 15, 20)
+spark.executor.instances;"--executorInstances ";2;i;(2,128)
+spark.cassandra.output.batch.grouping.buffer.size;"--cassandraOutputBatchGroupingBufferSize ";1000;c;(1000, 2000, 3000, 4000, 5000)

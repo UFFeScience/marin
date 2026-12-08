@@ -1,0 +1,25 @@
+##### general configuration
+
+#maxExperiments = 2
+capping = 1
+boundMax =  22
+budgetEstimation = 0.25
+boundDigits = 6
+boundPar = 1000000
+trainInstancesDir = ""
+trainInstancesFile = "irace_configuration/instances_training.txt"
+testInstancesFile = "irace_configuration/instances_test.txt"
+targetRunner = "./targetRunner.sh"
+
+
+##### run Irace with all parameters
+#parameterFile = "irace_configuration/parameters.txt"
+#configurationsFile= "irace_configuration/configurations.txt"
+
+##### run Irace with only cassandra parameters
+#parameterFile = "irace_configuration/parameters_cassandra.txt"
+#configurationsFile= "irace_configuration/configurations_cassandra.txt"
+
+##### run Irace with only spark parameters
+parameterFile = "irace_configuration/parameters_spark.txt"
+configurationsFile= "irace_configuration/configurations_spark.txt"

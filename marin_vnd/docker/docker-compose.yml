@@ -1,0 +1,132 @@
+services:
+  # Spark Master Node
+  spark-master:
+    image: apache/spark:3.5.7
+    container_name: spark-master
+    hostname: spark-master    
+    environment:
+      - SPARK_MODE=master
+      - SPARK_MASTER_HOST=spark-master
+      - SPARK_MASTER_PORT=7077
+      - SPARK_MASTER_WEBUI_PORT=8080
+    ports:
+      - "8080:8080"  # Spark Master Web UI
+      - "7077:7077"  # Spark Master Port
+    networks:
+      - spark-network
+    volumes:
+      - ./scripts:/opt/spark-scripts
+      - /home/italo/Projects/MESTRADO/pesquisa-dissertacao-2025-2/prototype/irace-logs:/shared
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+
+  # Spark Worker 1
+  spark-worker-1:
+    image: apache/spark:3.5.7
+    container_name: spark-worker-1
+    hostname: spark-worker-1    
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_OPTS=-Dspark.worker.cleanup.enabled=true -Dspark.worker.cleanup.interval=1800 -Dspark.worker.cleanup.appDataTtl=3600 #-Dspark.worker.resource.gpu.amount=1 -Dspark.worker.resourcesFile=/opt/spark/conf/worker-resources.json
+
+    depends_on:
+      - spark-master
+    networks:
+      - spark-network
+    volumes:
+      - ./scripts:/opt/spark-scripts
+      - /home/italo/Projects/MESTRADO/pesquisa-dissertacao-2025-2/prototype/irace-logs:/shared
+      - ./spark-shuffle:/opt/spark/scratch
+      - ./spark-work/worker-1:/opt/spark/work
+      #- ./jars:/opt/spark/jars-extra
+      #- ./spark-config/worker-1-resources.json:/opt/spark/conf/worker-resources.json:ro
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker      
+      --work-dir /opt/spark/work
+      spark://spark-master:7077
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Spark Worker 2
+  spark-worker-2:
+    image: apache/spark:3.5.7
+    container_name: spark-worker-2
+    hostname: spark-worker-2    
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_OPTS=-Dspark.worker.cleanup.enabled=true -Dspark.worker.cleanup.interval=1800 -Dspark.worker.cleanup.appDataTtl=3600
+    depends_on:
+      - spark-master
+    networks:
+      - spark-network
+    volumes:
+      - ./scripts:/opt/spark-scripts
+      - /home/italo/Projects/MESTRADO/pesquisa-dissertacao-2025-2/prototype/irace-logs:/shared
+      - ./spark-shuffle:/opt/spark/scratch
+      - ./spark-work/worker-2:/opt/spark/work
+      #- ./jars:/opt/spark/jars-extra
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      --work-dir /opt/spark/work
+      spark://spark-master:7077
+
+  # Cassandra Database
+  cassandra:
+    build: ./cassandra
+    image: cassandra:4.1
+    container_name: cassandra
+    hostname: cassandra
+    environment:
+      - CASSANDRA_CLUSTER_NAME=spark-cassandra-cluster
+      - CASSANDRA_DC=dc1
+      - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+    ports:
+      - "29042:9042"  # CQL Native Transport Port
+      - "9160:9160"  # Thrift Client API
+      - "27199:7199"  # JMX Monitoring Port
+    networks:
+      - spark-network
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+      - ./cassandra/cassandra-conf/cassandra-env.sh:/etc/cassandra/cassandra-env.sh
+    
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Application Container (Python 3 + R)
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: app-python-r    
+    hostname: spark-driver
+    depends_on:
+      - spark-master
+      - cassandra
+    networks:
+      - spark-network
+    volumes:
+      - ./scripts:/workspace/scripts
+      - ./app:/workspace/app
+      - /home/italo/Projects/MESTRADO/pesquisa-dissertacao-2025-2/prototype/irace-logs:/shared
+      - ./jars:/opt/spark/jars-extra:ro
+    working_dir: /workspace
+    init: true
+    command: ["sleep", "infinity"]
+
+networks:
+  spark-network:
+    driver: bridge
+
+volumes:
+  cassandra-data:

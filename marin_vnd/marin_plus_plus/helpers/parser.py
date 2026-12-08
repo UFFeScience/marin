@@ -1,0 +1,41 @@
+import argparse
+from datetime import datetime
+
+def build_parser():
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--instanceId', type=str, help='Value created by Irace')
+    parser.add_argument('--instance', type=str, help='One of the instances listed on instance file')
+    parser.add_argument('--configId', type=str, help='Value created by Irace')    
+    parser.add_argument('--seed', type=int, help='Value created by Irace - defines the number used to sort a set of configurations to be considered in a iteration')
+    parser.add_argument('--boundMax', type=float, help='Value created by Irace')
+    parser.add_argument('--executorMemory', type=int, help='Spark session parameter')
+    parser.add_argument('--executorInstances', type=int, help='Spark session parameter')
+    parser.add_argument('--driverCores', type=int, help='Spark session parameter')
+    parser.add_argument('--sqlShufflePartitions', type=int, help='Spark session parameter')
+    parser.add_argument('--defaultParallelism', type=int, help='Spark session parameter')
+    parser.add_argument('--memoryFraction', type=float, help='Spark session parameter')
+    parser.add_argument('--shuffleCompress', type=bool, help='Spark session parameter')    
+    parser.add_argument('--maxResultSize', type=str, help='Spark session parameter - round 7')
+    parser.add_argument('--workerMemory', type=str, help='Spark session parameter - round 7')
+    parser.add_argument('--maxSizeInFlight', type=int, help='Spark session parameter - round 7')
+    parser.add_argument('--shuffleFileBuffer', type=int, help='Spark session parameter - round 7')
+    parser.add_argument('--shuffleUnsafeBuffer', type=int, help='Spark session parameter - round 7')    
+    parser.add_argument('--diskWriteBufferSize', type=int, help='Spark session parameter - round 8')
+    parser.add_argument('--shuffleIndexCacheSize', type=str, help='Spark session parameter round 8')
+    parser.add_argument('--shuffleChecksumAlgorithm', type=str, help='Spark session parameter round 8')
+    parser.add_argument('--shuffleDbBackend', type=str, help='Spark session parameter round 8')
+    parser.add_argument('--compressionCodec', type=str, help='Spark session parameter - round 8')     
+    #parser.add_argument('--offHeapEnabled', type=str, help='Spark session parameter - round 9')     
+    #parser.add_argument('--offHeapSize', type=str, help='Spark session parameter - round 9')     
+    parser.add_argument('--openCostInBytes', type=str, help='Spark session parameter - round 9')     
+    parser.add_argument('--memoryMapThreshold', type=str, help='Spark session parameter - round 9')     
+    parser.add_argument('--shuffleBlocksMaxThreads', type=str, help='Spark session parameter - round 9')             
+    parser.add_argument('--partitionOverwriteMode', type=str, help='Spark session parameter - round 9')             
+    parser.add_argument('--cassandraOutputConsistencyLevel', type=str, help='Spark session parameter')
+    parser.add_argument('--cassandraInputSplitSizeinMB', type=int, help='Spark session parameter')
+    parser.add_argument('--cassandraOutputBatchSizeRows', type=str, help='Spark session parameter')
+    parser.add_argument('--cassandraOutputBatchGroupingBufferSize', type=int, help='Spark session parameter')
+    parser.add_argument('--cassandraOutputConcurrentWrites', type=int, help='Spark session parameter')
+
+    return parser

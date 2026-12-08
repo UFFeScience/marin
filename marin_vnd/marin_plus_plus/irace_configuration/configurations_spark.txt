@@ -1,0 +1,2 @@
+spark.executor.cores 
+1 

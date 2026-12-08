@@ -1,0 +1,1 @@
+spark.executor.cores     "--driverCores "     o (1,8)     
